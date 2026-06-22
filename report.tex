@@ -1,0 +1,247 @@
+%% -*- coding: utf-8 -*-
+\documentclass[12pt,a4paper]{scrartcl}
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[english,russian]{babel}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    numbers=left,
+    numbersep=5pt,
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+\begin{document}
+\begin{titlepage}
+    \begin{center}
+        \large
+        МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ
+
+        Федеральное государственное бюджетное образовательное учреждение высшего образования
+
+        \textbf{АДЫГЕЙСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ}
+        \vspace{0.25cm}
+
+        НОК <<Институт точных наук и цифровых технологий>>
+
+        Кафедра автоматизированных систем обработки информации и управления
+        \vfill
+
+        \textsc{Отчет по практике}\\[5mm]
+
+        {\LARGE Программная реализация численных методов\\
+        \textit{решения нелинейных уравнений и систем линейных уравнений}}
+
+        \bigskip
+
+        (вариант 40)
+        \bigskip
+
+        1 курс, группа 1ИВТ2
+    \end{center}
+    \vfill
+
+    \newlength{\ML}
+    \settowidth{\ML}{<<\underline{\hspace{0.7cm}}>> \underline{\hspace{2cm}}}
+    \hfill\begin{minipage}{0.5\textwidth}
+        Выполнил:\\
+        \underline{\hspace{\ML}} С.\,О.~Лавинский\\
+        <<\underline{29}>> \underline{июня} 2026 г.
+    \end{minipage}%
+    \bigskip
+
+    \hfill\begin{minipage}{0.5\textwidth}
+        Руководитель:\\
+        \underline{\hspace{\ML}} С.\,В.~Теплоухов\\
+        <<\underline{\hspace{0.7cm}}>> \underline{\hspace{2cm}} 2026 г.
+    \end{minipage}%
+    \vfill
+
+    \begin{center}
+        Майкоп, 2026 г.
+    \end{center}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Введение}
+
+Цель практики --- закрепить теоретические знания по численным методам и получить навыки программной реализации на языке C++.
+
+В работе выполнены две лабораторные задачи по варианту~40:
+\begin{enumerate}
+    \item Решение нелинейного уравнения $2\lg(x+7)=5\sin x$ методом бисекции и методом секущих с точностью $\varepsilon=0{,}01$.
+    \item Решение системы линейных алгебраических уравнений $AX=B$ методом Гаусса.
+\end{enumerate}
+
+\section{Лабораторная работа №1. Нелинейные уравнения}
+
+\subsection{Постановка задачи}
+
+Дано уравнение:
+\begin{equation}
+    2\lg(x+7) = 5\sin x
+\end{equation}
+или в виде $f(x)=0$:
+\begin{equation}
+    f(x) = 2\lg(x+7) - 5\sin x = 0, \quad x > -7.
+\end{equation}
+
+Требуется:
+\begin{itemize}
+    \item отделить корни уравнения;
+    \item найти корни с точностью $\varepsilon=0{,}01$ методом бисекции и методом секущих;
+    \item составить программу на C++.
+\end{itemize}
+
+\subsection{Локализация корней}
+
+График функции $f(x)$ построен на интервале $(-7;\,20)$. По знаку функции на концах отрезков найдены интервалы, содержащие корни (рис.~\ref{fig:graph}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{graph.png}
+    \caption{График функции $f(x)=2\lg(x+7)-5\sin x$}\label{fig:graph}
+\end{figure}
+
+Найденные интервалы локализации:
+\[
+[-6{,}4;\,-6{,}3],\; [-3{,}4;\,-3{,}3],\; [0{,}3;\,0{,}4],\; [2{,}7;\,2{,}8],\; [6{,}7;\,6{,}8].
+\]
+
+\subsection{Метод бисекции}
+
+Пусть корень локализован на отрезке $[a;b]$, где $f(a)\cdot f(b)<0$. Середина отрезка:
+\[
+x_k = \frac{a+b}{2}.
+\]
+Далее выбирается тот из отрезков $[a;x_k]$ или $[x_k;b]$, на концах которого функция имеет разные знаки. Процесс повторяется, пока $b-a>\varepsilon$.
+
+\subsection{Метод секущих}
+
+Начальные приближения $x_0$ и $x_1$ берутся как концы интервала локализации. Следующее приближение вычисляется по формуле:
+\begin{equation}
+    x_{n+1} = x_n - f(x_n)\cdot\frac{x_n-x_{n-1}}{f(x_n)-f(x_{n-1})}.
+\end{equation}
+Итерации продолжаются, пока $|x_{n+1}-x_n|<\varepsilon$ или $|f(x_n)|<\varepsilon$.
+
+\subsection{Программа (lab1.cpp)}
+
+\lstinputlisting[language=C++]{lab1.cpp}
+
+\subsection{Результаты вычислений}
+
+На пяти интервалах локализации найдены корни с точностью $\varepsilon=0{,}01$. Примеры:
+\begin{itemize}
+    \item на $[0{,}3;\,0{,}4]$: $x\approx 0{,}3531$ (бисекция), $x\approx 0{,}3544$ (секущие);
+    \item на $[2{,}7;\,2{,}8]$: $x\approx 2{,}7344$ (бисекция), $x\approx 2{,}7347$ (секущие).
+\end{itemize}
+
+Оба метода дают приближённые значения корней с заданной точностью. Метод секущих сходится быстрее, но требует хорошего начального приближения. Полный протокол выполнения программы приведён на рис.~\ref{fig:screen1}.
+
+\subsection{Скриншот работы программы}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshot_lab1.png}
+    \caption{Результат выполнения программы \texttt{lab1.cpp}}\label{fig:screen1}
+\end{figure}
+
+\newpage
+\section{Лабораторная работа №2. Системы линейных уравнений}
+
+\subsection{Постановка задачи}
+
+Решить систему $AX=B$ методом Гаусса (вариант~40):
+\[
+A = \begin{pmatrix}
+-9{,}71 & 1{,}82 & -0{,}73 \\
+3{,}61 & 6{,}25 & -2{,}32 \\
+-4{,}64 & 1{,}13 & 4{,}26
+\end{pmatrix}, \quad
+B = \begin{pmatrix}
+-6{,}25 \\
+-1{,}33 \\
+-5
+\end{pmatrix}.
+\]
+
+\subsection{Метод Гаусса}
+
+Метод состоит из двух этапов:
+\begin{enumerate}
+    \item \textbf{Прямой ход} --- приведение расширенной матрицы к верхнетреугольному виду путём элементарных преобразований строк (с выбором главного элемента).
+    \item \textbf{Обратный ход} --- последовательное нахождение неизвестных, начиная с $x_n$.
+\end{enumerate}
+
+\subsection{Программа (lab2.cpp)}
+
+\lstinputlisting[language=C++]{lab2.cpp}
+
+\subsection{Результаты вычислений}
+
+Решение системы:
+\[
+x_1 \approx 0{,}5468,\quad x_2 \approx -0{,}6766,\quad x_3 \approx -0{,}3986.
+\]
+
+Проверка подстановкой:
+\begin{align*}
+-9{,}71\cdot 0{,}5468 + 1{,}82\cdot(-0{,}6766) - 0{,}73\cdot(-0{,}3986) &\approx -6{,}25,\\
+3{,}61\cdot 0{,}5468 + 6{,}25\cdot(-0{,}6766) - 2{,}32\cdot(-0{,}3986) &\approx -1{,}33,\\
+-4{,}64\cdot 0{,}5468 + 1{,}13\cdot(-0{,}6766) + 4{,}26\cdot(-0{,}3986) &\approx -5.
+\end{align*}
+
+Полный вывод программы приведён на рис.~\ref{fig:screen2}.
+
+\subsection{Скриншот работы программы}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshot_lab2.png}
+    \caption{Результат выполнения программы \texttt{lab2.cpp}}\label{fig:screen2}
+\end{figure}
+
+\newpage
+\section{Заключение}
+
+В ходе практики были реализованы численные методы решения нелинейных и линейных уравнений на языке C++:
+\begin{itemize}
+    \item метод бисекции и метод секущих для уравнения $2\lg(x+7)=5\sin x$;
+    \item метод Гаусса для системы линейных уравнений варианта~40.
+\end{itemize}
+
+Программы выдают результаты с требуемой точностью. Получены практические навыки локализации корней, составления алгоритмов и оформления отчёта.
+
+\newpage
+\section{Список литературы}
+\begin{thebibliography}{9}
+\bibitem{amosov}
+Амосов А.А., Дубинский Ю.А., Копченова Н.В. Вычислительные методы для инженеров. --- М.: Высш. шк., 1994.
+\bibitem{bakhvalov}
+Бахвалов Н.С., Жидков Н.П., Кобельков Г.М. Численные методы. --- М.: Наука, 1987.
+\bibitem{demidovich}
+Демидович Б.П., Марон И.А. Основы вычислительной математики. --- М.: Наука, 1966.
+\end{thebibliography}
+
+\end{document}
